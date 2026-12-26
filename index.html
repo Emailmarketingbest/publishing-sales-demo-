@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publishing Parlour — Interactive Sales & Deal Room Demo | ComposeAxis</title>
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --blue: #145DA0;
+      --gold: #F5B400;
+      --gold-dark: #D99B00;
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --text: #1A2536;
+      --muted: #5A6B82;
+      --border: #E1E8F0;
+      --green: #25D366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    .brand-pill {
+      display: inline-block;
+      background: rgba(245, 180, 0, 0.18);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    header h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    header p { font-size: 14px; color: #DCE6F2; max-width: 640px; margin: 0 auto; }
+
+    .container {
+      max-width: 1020px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      color: var(--navy);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: var(--gold);
+      border-color: var(--navy);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(11, 31, 58, 0.05);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 19px; color: var(--navy); margin-bottom: 6px; }
+    .card .sub { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+
+    /* Signature Preview */
+    .sig-box {
+      border: 1px solid #d7e1ec;
+      border-left: 5px solid var(--blue);
+      border-radius: 10px;
+      padding: 18px;
+      background: #fff;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .sig-grid {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .sig-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sig-info { flex: 1; min-width: 210px; }
+    .sig-info h3 { font-size: 18px; color: var(--navy); }
+    .sig-info .role { font-size: 13px; color: var(--blue); font-weight: 700; margin-bottom: 6px; }
+    .sig-info p { font-size: 12.5px; color: #334155; margin: 2px 0; }
+    .sig-info a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .sig-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-whatsapp { background: var(--green); color: #fff; }
+
+    /* Deal Room Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .pkg {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pkg.selected {
+      border-color: var(--gold);
+      background: #FFFDF5;
+      box-shadow: 0 4px 12px rgba(245, 180, 0, 0.18);
+    }
+    .pkg h4 { color: var(--navy); font-size: 16px; margin-bottom: 4px; }
+    .pkg .price { font-size: 20px; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
+    .pkg ul { padding-left: 16px; font-size: 12.5px; color: var(--muted); }
+    .calc-summary {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .calc-summary .total { font-size: 26px; font-weight: 800; color: var(--gold); }
+
+    /* Catalog */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .book-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .book-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      background: #EAF2FB;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+    .book-card h4 { font-size: 15.5px; color: var(--navy); margin-bottom: 4px; }
+    .book-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer a { color: var(--navy); font-weight: 700; text-decoration: none; }
+    #copyToast {
+      display: none;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F7B3F;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-pill">ComposeAxis Live Demo • Zero Monthly Fees</div>
+  <h1>Publishing &amp; Sales Acceleration Kit</h1>
+  <p>Built exclusively as an interactive preview for <strong>The Publishing Parlour Pvt Ltd</strong> — hosted free on GitHub Pages with instant WhatsApp deal flow.</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('sig')">1. Team HTML Signature</button>
+    <button class="tab-btn" onclick="showTab('deal')">2. Interactive Deal Room</button>
+    <button class="tab-btn" onclick="showTab('catalog')">3. Author &amp; eBook Catalog</button>
+  </div>
+
+  <!-- TAB 1: SIGNATURE -->
+  <div id="sig" class="panel active">
+    <div class="card">
+      <h2>Unified Sales Team Email Signature (Preview)</h2>
+      <p class="sub">Gmail &amp; Outlook ready. Zero recurring subscription fees. Click below to copy the rendered signature directly.</p>
+      <div class="sig-box" id="signatureMarkup">
+        <div class="sig-grid">
+          <div class="sig-avatar">MS</div>
+          <div class="sig-info">
+            <h3>Muhammad Shaheer</h3>
+            <div class="role">Chief Executive Officer • The Publishing Parlour Pvt Ltd</div>
+            <p><strong>E:</strong> contact@publishingparlour.com</p>
+            <p><strong>W:</strong> <a href="#deal">Interactive Deal Room</a> | <a href="#catalog">eBook Showcase</a></p>
+            <p><strong>L:</strong> Karachi, Pakistan</p>
+          </div>
+        </div>
+      </div>
+      <div class="sig-actions">
+        <button class="btn btn-primary" onclick="copySignature()">Copy Signature</button>
+        <a class="btn btn-whatsapp" href="https://wa.me/923411677117?text=Hi%20Mubeen%2C%20I%20saw%20the%20live%20demo%20for%20The%20Publishing%20Parlour%20and%20want%20to%20discuss." target="_blank">Request Custom Team Suite</a>
+      </div>
+      <div id="copyToast">Signature copied! Ready to paste into Gmail or Outlook.</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DEAL ROOM -->
+  <div id="deal" class="panel">
+    <div class="card">
+      <h2>Interactive Proposal &amp; Pricing Calculator</h2>
+      <p class="sub">Let authors and publishing clients select their package and send the quote directly to your WhatsApp — no clunky PDFs.</p>
+      <div class="calc-grid">
+        <div class="pkg selected" onclick="selectPkg(this, 'Ghostwriting Starter', 499)">
+          <h4>Ghostwriting Starter</h4>
+          <div class="price">$499</div>
+          <ul>
+            <li>Up to 15,000 words</li>
+            <li>Professional editing &amp; proofread</li>
+            <li>Amazon KDP formatting</li>
+          </ul>
+        </div>
+        <div class="pkg" onclick="selectPkg(this, 'Pro Author Launch', 1199)">
+          <h4>Pro Author Launch</h4>
+          <div class="price">$1,199</div>
+          <ul>
+            <li>Up to 40,000 words</li>
+            <li>Custom cover + A+ Content</li>
+            <li>Global distribution setup</li>
+          </ul>
+        </div>
+        <div class="pkg" onclick="selectPkg(this, 'Enterprise Book Suite', 2499)">
+          <h4>Enterprise Book Suite</h4>
+          <div class="price">$2,499</div>
+          <ul>
+            <li>Full manuscript + PR kit</li>
+            <li>Author website &amp; QR catalog</li>
+            <li>Dedicated publishing manager</li>
+          </ul>
+        </div>
+      </div>
+      <div class="calc-summary">
+        <div>
+          <div style="font-size:12px;color:#CBD5E1;">Selected Package: <strong id="selectedName">Ghostwriting Starter</strong></div>
+          <div class="total" id="selectedTotal">$499</div>
+        </div>
+        <a id="waQuoteBtn" class="btn btn-gold" target="_blank" href="https://wa.me/923411677117?text=Hi%2C%20I%27m%20interested%20in%20the%20Ghostwriting%20Starter%20(%24499)%20package.">Send Quote on WhatsApp →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: CATALOG -->
+  <div id="catalog" class="panel">
+    <div class="card">
+      <h2>Filterable Author &amp; eBook Showcase</h2>
+      <p class="sub">Share one fast mobile link on LinkedIn or WhatsApp so prospects can filter by category and inquire instantly.</p>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterBooks(this, 'all')">All</button>
+        <button class="filter-btn" onclick="filterBooks(this, 'business')">Business</button>
+        <button class="filter-btn" onclick="filterBooks(this, 'fiction')">Fiction</button>
+        <button class="filter-btn" onclick="filterBooks(this, 'marketing')">Marketing</button>
+      </div>
+      <div class="catalog-grid">
+        <div class="book-card" data-cat="business">
+          <div>
+            <span class="book-tag">Business</span>
+            <h4>Executive Playbook Series</h4>
+            <p>High-converting leadership &amp; sales frameworks formatted for KDP &amp; Print.</p>
+          </div>
+          <a class="btn btn-whatsapp" href="https://wa.me/923411677117?text=Hi%2C%20I%20want%20details%20on%20the%20Executive%20Playbook%20Series." target="_blank">Inquire Now</a>
+        </div>
+        <div class="book-card" data-cat="fiction">
+          <div>
+            <span class="book-tag">Fiction</span>
+            <h4>Bestseller Novel Package</h4>
+            <p>End-to-end developmental editing, cover typography, and launch kit.</p>
+          </div>
+          <a class="btn btn-whatsapp" href="https://wa.me/923411677117?text=Hi%2C%20I%20want%20details%20on%20the%20Bestseller%20Novel%20Package." target="_blank">Inquire Now</a>
+        </div>
+        <div class="book-card" data-cat="marketing">
+          <div>
+            <span class="book-tag">Marketing</span>
+            <h4>Author Brand &amp; Funnel Kit</h4>
+            <p>Custom landing page, email signature suite, and QR reader magnets.</p>
+          </div>
+          <a class="btn btn-whatsapp" href="https://wa.me/923411677117?text=Hi%2C%20I%20want%20details%20on%20the%20Author%20Brand%20%26%20Funnel%20Kit." target="_blank">Inquire Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Demo crafted by <strong>ComposeAxis</strong> — Mubeen Mustafa (CEO | BS IT)<br/>
+  WhatsApp: <a href="https://wa.me/923411677117">+92 341 1677117</a> • Hosted Free on GitHub Pages
+</footer>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+  function copySignature() {
+    const el = document.getElementById('signatureMarkup');
+    const range = document.createRange();
+    range.selectNode(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+    const toast = document.getElementById('copyToast');
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 3000);
+  }
+  function selectPkg(el, name, price) {
+    document.querySelectorAll('.pkg').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('selectedName').innerText = name;
+    document.getElementById('selectedTotal').innerText = '$' + price.toLocaleString();
+    const msg = encodeURIComponent(`Hi, I'm interested in the ${name} ($${price}) package.`);
+    document.getElementById('waQuoteBtn').href = `https://wa.me/923411677117?text=${msg}`;
+  }
+  function filterBooks(btn, cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.book-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'flex' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
